@@ -59,6 +59,7 @@ Returns capacity, enrolled learners, available seats, and the waitlist in queue 
 - Versioned API routes allow up to 60 requests per client IP per minute using an in-process fixed window; excess requests receive HTTP 429 and a `Retry-After` header when available.
 - Requests are not queued after the limit is reached. The limit is process-local and resets on restart.
 - Structured application logs record operation outcomes and state counts, without logging learner IDs or request bodies.
+- A global exception handler logs unhandled failures and returns a generic RFC 7807 `application/problem+json` response with HTTP 500 and a trace ID; exception details are not sent to clients.
 - If deployed behind a reverse proxy, configure trusted forwarded headers before relying on client-IP partitioning; otherwise, all users may share the proxy's limit.
 
 The Minimal API binds each handler's `CancellationToken` to the HTTP request-aborted token. The synchronous in-memory service checks cancellation before entering each operation; once a state transition starts, it runs to completion under the offering lock to preserve atomicity.
@@ -92,14 +93,14 @@ The API is intentionally configured for a single local offering. Change the `cap
 
 ## Verification coverage
 
-The tests cover available capacity, full capacity, duplicate enrollment, FIFO promotion, prerequisite rejection, invalid/repeated drops, lifetime duplicate prevention after a drop, concurrent duplicate enrollment, and eligibility updates that promote learners after an open seat appears.
+The tests cover available capacity, full capacity, duplicate enrollment, FIFO promotion, prerequisite rejection, invalid/repeated drops, lifetime duplicate prevention after a drop, concurrent duplicate enrollment, eligibility updates that promote learners after an open seat appears, and safe global exception responses.
 
 ## Verification evidence
 
 The final implementation was verified with the Visual Studio test runner and command-line build/test commands:
 
 - API project build: `dotnet build src/CourseWaitlist.Api/CourseWaitlist.Api.csproj` - succeeded.
-- Focused test project: `dotnet test tests/CourseWaitlist.Tests/CourseWaitlist.Tests.csproj` - 12 tests passed, 0 failed.
+- Focused test project: `dotnet test tests/CourseWaitlist.Tests/CourseWaitlist.Tests.csproj` - 14 tests passed, 0 failed.
 - Solution build: `dotnet build CourseWaitlistAssessment.sln` - succeeded after a clean build.
 
 ## Limitations / follow-up risks

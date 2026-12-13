@@ -8,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Keep application feature registrations in one extension so startup stays easy to scan.
 builder.Services.AddCourseWaitlist(courseId: "COURSE-101", capacity: 2);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -58,6 +60,9 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+// Handle unhandled request exceptions consistently without exposing implementation details.
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

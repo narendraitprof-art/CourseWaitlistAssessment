@@ -10,7 +10,7 @@ The v1 HTTP routes use the `/api/v1` URL prefix:
 - `PATCH /api/v1/waitlist/{learnerId}/prerequisite`: update the current eligibility flag for a waiting learner.
 - `GET /api/v1/course`: read a consistent snapshot.
 
-Liveness and readiness remain unversioned at `/health/live` and `/health/ready` for operational probes. The `/api/v1` endpoint group uses an in-process fixed-window rate limit of 60 requests per remote IP per minute; health probes are excluded. Structured operation logs include outcome/status and seat counts but exclude learner identifiers and request payloads.
+Liveness and readiness remain unversioned at `/health/live` and `/health/ready` for operational probes. The `/api/v1` endpoint group uses an in-process fixed-window rate limit of 60 requests per remote IP per minute; health probes are excluded. Structured operation logs include outcome/status and seat counts but exclude learner identifiers and request payloads. A global exception handler logs unhandled errors and emits a generic RFC 7807 problem response with HTTP 500 and a trace ID; implementation details are not returned to callers.
 
 The aggregate uses an enrolled dictionary, a FIFO linked list, and a lifetime seen-ID set. IDs are trimmed and compared case-insensitively. `IWaitlistPromotionPolicy` isolates the FIFO strategy and `ICourseOfferingRepository` keeps aggregate retrieval replaceable.
 

@@ -21,7 +21,8 @@ public static class CourseEnrollmentEndpoints
         // GET /api/v1: discovers the service and links the available course routes.
         api.MapGet("/", CourseEnrollmentHandlers.GetApiInfo)
             .WithName("GetApiInfo")
-            .Produces(StatusCodes.Status200OK);
+            .Produces(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         // POST /api/v1/enrollments: enrolls an eligible learner or adds one to the waitlist.
         api.MapPost("/enrollments", CourseEnrollmentHandlers.Enroll)
@@ -30,14 +31,16 @@ public static class CourseEnrollmentEndpoints
             .Produces<EnrollmentResult>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status409Conflict)
-            .Produces(StatusCodes.Status422UnprocessableEntity);
+            .Produces(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         // DELETE /api/v1/enrollments/{learnerId}: drops an enrolled learner and promotes when possible.
         api.MapDelete("/enrollments/{learnerId}", CourseEnrollmentHandlers.Drop)
             .WithName("DropLearner")
             .Produces<DropResult>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status404NotFound);
+            .Produces(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         // PATCH /api/v1/waitlist/{learnerId}/prerequisite: updates eligibility and rechecks promotion.
         api.MapPatch("/waitlist/{learnerId}/prerequisite", CourseEnrollmentHandlers.UpdatePrerequisite)
@@ -45,12 +48,14 @@ public static class CourseEnrollmentEndpoints
             .Accepts<PrerequisiteUpdateRequest>("application/json")
             .Produces<EligibilityUpdateResult>(StatusCodes.Status200OK)
             .Produces(StatusCodes.Status400BadRequest)
-            .Produces(StatusCodes.Status404NotFound);
+            .Produces(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         // GET /api/v1/course: returns a consistent snapshot of capacity and learner state.
         api.MapGet("/course", CourseEnrollmentHandlers.GetCourse)
             .WithName("GetCourseSnapshot")
-            .Produces<CourseSnapshot>(StatusCodes.Status200OK);
+            .Produces<CourseSnapshot>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
         return endpoints;
     }
