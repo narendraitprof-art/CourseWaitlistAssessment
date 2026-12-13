@@ -1,0 +1,14 @@
+# Build output
+**/bin/
+**/obj/
+**/TestResults/
+
+# Visual Studio user and workspace state
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# IDE and local tooling
+.idea/
