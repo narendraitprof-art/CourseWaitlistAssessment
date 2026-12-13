@@ -1,5 +1,7 @@
 # Course Waitlist Assessment
 
+Focused AI-Assisted Engineering Assessment: Course Waitlist
+
 A bounded ASP.NET Core 8 Minimal API implementing enrollment, dropping, and FIFO waitlist promotion for one course offering. It uses a SOLID-oriented in-memory architecture and xUnit tests. No frontend, database, authentication, or course catalog is included.
 
 ## Assumptions and policy
